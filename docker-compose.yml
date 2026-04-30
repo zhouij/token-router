@@ -1,0 +1,45 @@
+services:
+  litellm:
+    image: ghcr.io/berriai/litellm:main-latest
+    container_name: token-router-litellm
+    volumes:
+      - ./litellm_config.yaml:/app/config.yaml:ro
+    env_file:
+      - .env
+    environment:
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:-sk-master-key}
+      OLLAMA_API_BASE: ${OLLAMA_API_BASE:-http://host.docker.internal:11434}
+    command:
+      - "--config=/app/config.yaml"
+      - "--port=4000"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  router:
+    build:
+      context: .
+      dockerfile: Dockerfile.router
+    container_name: token-router
+    ports:
+      - "4001:4001"
+    env_file:
+      - .env
+    environment:
+      LITELLM_URL: http://litellm:4000
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:-sk-master-key}
+      PLANNING_MODEL: deepseek-chat
+      IMPL_MODEL: qwen3.6-coder
+      DEFAULT_MODEL: deepseek-chat
+    depends_on:
+      litellm:
+        condition: service_healthy
+    restart: unless-stopped

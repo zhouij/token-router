@@ -1,0 +1,123 @@
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  database_url: os.environ/LITELLM_DB_URL
+  disable_master_key_returned: true
+
+litellm_settings:
+  request_timeout: 120
+  set_verbose: false
+  fallbacks:
+    - claude-sonnet: [deepseek-claude]
+    - gpt-4o: [deepseek-gpt]
+    - deepseek-chat: [claude-sonnet]
+  num_retries: 2
+  allowed_fails: 3
+  cooldown_time: 30
+
+router_settings:
+  routing_strategy: "usage-based"  # usage-based | latency-based | cost-based
+  enable_pre_call_checks: true
+  allowed_fails: 3
+  num_retries: 2
+  fallbacks:
+    - claude-sonnet: [deepseek-claude]
+    - gpt-4o: [deepseek-gpt]
+
+model_list:
+  # ---- Anthropic ----
+  - model_name: claude-sonnet
+    litellm_params:
+      model: anthropic/claude-sonnet-4-6
+      api_key: os.environ/ANTHROPIC_API_KEY
+      rpm: 2000
+      tpm: 200000
+    model_info:
+      mode: chat
+      supports_function_calling: true
+      supports_vision: true
+      supports_prompt_caching: true
+
+  - model_name: claude-opus
+    litellm_params:
+      model: anthropic/claude-opus-4-7
+      api_key: os.environ/ANTHROPIC_API_KEY
+      rpm: 1000
+      tpm: 100000
+
+  # ---- OpenAI ----
+  - model_name: gpt-4o
+    litellm_params:
+      model: openai/gpt-4o
+      api_key: os.environ/OPENAI_API_KEY
+      rpm: 500
+      tpm: 100000
+    model_info:
+      mode: chat
+      supports_function_calling: true
+      supports_vision: true
+
+  - model_name: gpt-4o-mini
+    litellm_params:
+      model: openai/gpt-4o-mini
+      api_key: os.environ/OPENAI_API_KEY
+      rpm: 10000
+      tpm: 200000
+
+  # ---- DeepSeek (OpenAI-compatible) ----
+  - model_name: deepseek-chat
+    litellm_params:
+      model: openai/deepseek-chat
+      api_base: https://api.deepseek.com/v1
+      api_key: os.environ/DEEPSEEK_API_KEY
+      rpm: 500
+      tpm: 100000
+    model_info:
+      mode: chat
+
+  # ---- DeepSeek (Anthropic-compatible, used as fallback) ----
+  - model_name: deepseek-claude
+    litellm_params:
+      model: openai/deepseek-chat
+      api_base: https://api.deepseek.com/anthropic
+      api_key: os.environ/DEEPSEEK_API_KEY
+      rpm: 500
+      tpm: 100000
+    model_info:
+      mode: chat
+      supports_function_calling: true
+
+  # ---- DeepSeek GPT-compatible ----
+  - model_name: deepseek-gpt
+    litellm_params:
+      model: openai/deepseek-chat
+      api_base: https://api.deepseek.com/v1
+      api_key: os.environ/DEEPSEEK_API_KEY
+      rpm: 500
+      tpm: 100000
+    model_info:
+      mode: chat
+
+  # ---- Local 3090 (Ollama) ----
+  - model_name: qwen3.6-27b
+    litellm_params:
+      model: ollama/qwen3.6:27b-q4_K_M
+      api_base: os.environ/OLLAMA_API_BASE
+    model_info:
+      mode: chat
+      supports_function_calling: true
+
+  - model_name: qwen3.6-coder
+    litellm_params:
+      model: ollama/qwen3.6-coder-deep:27b-q4-32k
+      api_base: os.environ/OLLAMA_API_BASE
+    model_info:
+      mode: chat
+      supports_function_calling: true
+
+  - model_name: qwen3.6-coder-quick
+    litellm_params:
+      model: ollama/qwen3.6-coder-quick:27b-q4-32k
+      api_base: os.environ/OLLAMA_API_BASE
+    model_info:
+      mode: chat
+      supports_function_calling: true
